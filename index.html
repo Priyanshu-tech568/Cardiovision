@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Detector</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        .submit-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .submit-btn:hover {
+            background-color: #218838;
+        }
+
+        .result {
+            background-color: bisque;
+            margin-top: 20px;
+            padding : 20px;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            gap : 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 25px;
+            box-sizing: border-box;
+        }
+
+        #result_msg {
+            padding: 2%;
+            border-radius: 15px;
+        }
+
+        #result_plots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid;
+            border-radius: 26px;
+            width : 65%;
+            background-color: white;
+        };
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Heart Disease Detection</h2>
+        <form id="heartForm" autocomplete="on">
+            <div class="form-group">
+                <label for="age">Age:</label>
+                <input type="number" id="age" name="age" required>
+            </div>
+            <div class="form-group">
+                <label for="sex">Sex (1 = Male, 0 = Female):</label>
+                <input type="number" id="sex" name="sex" required>
+            </div>
+            <div class="form-group">
+                <label for="cp">Chest Pain Type (0-3):</label>
+                <input type="number" id="cp" name="cp" required>
+            </div>
+            <div class="form-group">
+                <label for="trestbps">Resting Blood Pressure:</label>
+                <input type="number" id="trestbps" name="trestbps" required>
+            </div>
+            <div class="form-group">
+                <label for="chol">Cholesterol:</label>
+                <input type="number" id="chol" name="chol" required>
+            </div>
+            <div class="form-group">
+                <label for="fbs">Fasting Blood Sugar > 120 mg/dl (1 = Yes, 0 = No):</label>
+                <input type="number" id="fbs" name="fbs" required>
+            </div>
+            <div class="form-group">
+                <label for="restecg">Resting Electrocardiographic Results (0-2):</label>
+                <input type="number" id="restecg" name="restecg" required>
+            </div>
+            <div class="form-group">
+                <label for="thalach">Maximum Heart Rate Achieved:</label>
+                <input type="number" id="thalach" name="thalach" required>
+            </div>
+            <div class="form-group">
+                <label for="exang">Exercise-Induced Angina (1 = Yes, 0 = No):</label>
+                <input type="number" id="exang" name="exang" required>
+            </div>
+            <div class="form-group">
+                <label for="oldpeak">ST Depression Induced by Exercise:</label>
+                <input type="number" id="oldpeak" name="oldpeak" step="0.01" required>
+            </div>
+            <div class="form-group">
+                <label for="slope">The Slope of the Peak Exercise ST Segment (0-2):</label>
+                <input type="number" id="slope" name="slope" required>
+            </div>
+            <div class="form-group">
+                <label for="ca">Number of Major Vessels Colored by Fluoroscopy (0-3):</label>
+                <input type="number" id="ca" name="ca" required>
+            </div>
+            <div class="form-group">
+                <label for="thal">Thalassemia (1 = Normal, 2 = Fixed Defect, 3 = Reversible Defect):</label>
+                <input type="number" id="thal" name="thal" required>
+            </div>
+            <button type="submit" class="submit-btn">Predict</button>
+        </form>
+    </div>
+    <div class="result" id="result">
+        <div class="result_msg" id="result_msg"></div>
+        <div class="result_plots" id="result_plots"></div>
+    </div>
+
+    <script>
+        document.getElementById('heartForm').onsubmit = async function (e) {
+            e.preventDefault();
+
+            const formData = {
+                age: parseInt(document.getElementById('age').value),
+                sex: parseInt(document.getElementById('sex').value),
+                cp: parseInt(document.getElementById('cp').value),
+                trestbps: parseInt(document.getElementById('trestbps').value),
+                chol: parseInt(document.getElementById('chol').value),
+                fbs: parseInt(document.getElementById('fbs').value),
+                restecg: parseInt(document.getElementById('restecg').value),
+                thalach: parseInt(document.getElementById('thalach').value),
+                exang: parseInt(document.getElementById('exang').value),
+                oldpeak: parseFloat(document.getElementById('oldpeak').value),
+                slope: parseInt(document.getElementById('slope').value),
+                ca: parseInt(document.getElementById('ca').value),
+                thal: parseInt(document.getElementById('thal').value)
+            };
+
+            const response = await fetch('http://localhost:5000/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ input_features: Object.values(formData) })
+            });
+
+            const result = await response.json();
+
+            const resultMsgDiv = document.getElementById('result_msg');
+            const resultPlotsDiv = document.getElementById('result_plots');
+
+            if (result.prediction === 1) {
+                resultMsgDiv.innerHTML = "Heart Disease Identified";
+                resultMsgDiv.style.backgroundColor = 'red';
+            } else {
+                resultMsgDiv.innerHTML = "Heart Disease Not Identified";
+                resultMsgDiv.style.backgroundColor = 'green';
+            }
+
+            // Display the plot image
+            resultPlotsDiv.innerHTML = `<img src="${result.plot_url}" alt="Accuracy Plot">`;
+
+
+
+            // alert(result.prediction === 1
+            //     ? "Heart Disease Identified"
+            //     : "Heart Disease Not Identified");
+
+            document.getElementById('heartForm').reset(); // Clear form values
+        };
+    </script>
+
+
+
+</body>
+
+</html>
